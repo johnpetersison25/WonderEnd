@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags:
+  - HideSpot
+  - Enemy
+  - Bullet
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - Ground
+  - Player
+  - Enemy
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: backgrounds
+    uniqueID: 3969028399
+    locked: 0
+  - name: floor
+    uniqueID: 1829737717
+    locked: 0
+  - name: Object
+    uniqueID: 790248577
+    locked: 0
+  - name: ai
+    uniqueID: 4165566789
+    locked: 0
+  - name: walls
+    uniqueID: 3639050719
+    locked: 0
+  - name: Player
+    uniqueID: 2090047101
+    locked: 0
+  - name: effect
+    uniqueID: 1109556205
+    locked: 0
+  m_RenderingLayers:
+  - Default
