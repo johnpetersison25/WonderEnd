@@ -3,9 +3,17 @@ using UnityEngine;
 public class HidingSpot : MonoBehaviour
 {
     [SerializeField] private GameObject playerToHide;
+    [SerializeField] private Player player;
 
     private bool canHide;
     private bool isHiding = false;
+
+    InfoPopup popUpTxt;
+
+    private void Start()
+    {
+        popUpTxt = GetComponent<InfoPopup>();
+    }
 
 
     private void Update()
@@ -13,12 +21,19 @@ public class HidingSpot : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.E) && canHide)
         {
             isHiding = true;
-            playerToHide.SetActive(false);
+            player.StopAllPlayerMovement();
+            player.ChangePlayerTagToHide();
+            popUpTxt.infoText = "Press \" F \" to Unhide";
+            popUpTxt.UpdateText();
         }
         if (Input.GetKeyDown(KeyCode.Q) && isHiding)
         {
             isHiding = false;
-            playerToHide.SetActive(true);
+            player.ReturnAllPlayerMovements();
+            player.ReturnPlayerTagToUnHide();
+            popUpTxt.infoText = "Press \" E \" to Hide";
+            popUpTxt.UpdateText();
+
         }
 
     }

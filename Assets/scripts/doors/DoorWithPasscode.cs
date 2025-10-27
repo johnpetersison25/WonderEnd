@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class DoorWithPAsscode : MonoBehaviour
+public class DoorWithPasscode : MonoBehaviour
 {
     [Header("UI")]
     [SerializeField] private GameObject realDoor;

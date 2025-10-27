@@ -7,32 +7,36 @@ public class CutsceneDialouge : MonoBehaviour
 {
     [Header("Dialogue Settings")]
     [SerializeField] private GameObject dialoguePanel;
+    [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private string[] dialogue;
+    [SerializeField] private string[] speakerNames;
     [SerializeField] private float wordSpeed = 0.05f;
+    [SerializeField] private float timeToStartDialouge = 1f;
 
     [Header("Audio")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip typingClip;
 
-    [Header("Events")]
-    [SerializeField] private UnityEvent OnDialogueStart;
-    [SerializeField] private UnityEvent OnDialogueEnd;
-
+    EventStarter eventStarter;
+    
     private int index = 0;
     private bool isTyping = false;
     private bool playerIsClose = false;
     private bool dialogueStarted = false; // 👈 added to avoid repeating start
 
+
+
     void Start()
     {
+        eventStarter = GetComponent<EventStarter>();
+
         dialogueText.text = "";
         dialoguePanel.SetActive(false);
     }
 
     void Update()
     {
-        // 👇 Keep only the E key handling for skipping or moving to next line
         if (Input.GetKeyDown(KeyCode.E) && playerIsClose && dialogueStarted)
         {
             if (!isTyping && dialogueText.text == dialogue[index])
@@ -48,6 +52,8 @@ public class CutsceneDialouge : MonoBehaviour
         }
     }
 
+//================================================================================================================================================================
+
     public void RemoveText()
     {
         dialogueText.text = "";
@@ -55,23 +61,11 @@ public class CutsceneDialouge : MonoBehaviour
         dialoguePanel.SetActive(false);
         isTyping = false;
         dialogueStarted = false;
-        OnDialogueEnd.Invoke();
+        if (eventStarter != null)
+            eventStarter.DisableEvent();   //event end
     }
 
-    IEnumerator Typing()
-    {
-        isTyping = true;
-        dialogueText.text = "";
-
-        foreach (char letter in dialogue[index].ToCharArray())
-        {
-            dialogueText.text += letter;
-            audioSource.PlayOneShot(typingClip);
-            yield return new WaitForSeconds(wordSpeed);
-        }
-
-        isTyping = false;
-    }
+//================================================================================================================================================================
 
     public void NextLine()
     {
@@ -87,20 +81,49 @@ public class CutsceneDialouge : MonoBehaviour
         }
     }
 
+//================================================================================================================================================================
+
+    IEnumerator Typing()
+    {
+        isTyping = true;
+        dialogueText.text = "";
+
+        if (index < speakerNames.Length)
+            nameText.text = speakerNames[index];
+
+        foreach (char letter in dialogue[index].ToCharArray())
+        {
+            dialogueText.text += letter;
+            audioSource.PlayOneShot(typingClip);
+            yield return new WaitForSeconds(wordSpeed);
+        }
+
+        isTyping = false;
+    }
+
+//================================================================================================================================================================
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
         {
             playerIsClose = true;
+            StartCoroutine(StartCutsceneDialouge());
+        }
+    }
 
-            // 👇 Start dialogue automatically (instead of pressing E)
-            if (!dialogueStarted)
-            {
-                dialogueStarted = true;
-                dialoguePanel.SetActive(true);
-                OnDialogueStart.Invoke();
-                StartCoroutine(Typing());
-            }
+
+    IEnumerator StartCutsceneDialouge()
+    {
+        yield return new WaitForSeconds(timeToStartDialouge);
+
+        if (!dialogueStarted)
+        {
+            dialogueStarted = true;
+            dialoguePanel.SetActive(true);
+            if (eventStarter != null)
+                eventStarter.EnableEvent();   //event start
+            StartCoroutine(Typing());
         }
     }
 }

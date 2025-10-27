@@ -123,7 +123,7 @@ public class SwitchPuzzle : MonoBehaviour
 
         toOntrigger.SetActive(true);
 
-        yield return new WaitForSeconds(1);
+        yield return new WaitForSeconds(1f);
 
         // ✅ Destroy the assigned object
         if (objectToDestroy != null)

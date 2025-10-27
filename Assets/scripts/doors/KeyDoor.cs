@@ -1,25 +1,34 @@
+using System.Collections;
 using UnityEngine;
 
 public class KeyDoor : MonoBehaviour
 {
     public enum ObjectType { Key, Door }
     [SerializeField] private ObjectType objectType;
-
-    [Header("Door Settings (if Door)")]
     [SerializeField] private GameObject realDoor;
 
-    private static bool playerHasKey = false;
+    public static bool playerHasKey = false;
     private bool isPlayerNearby = false;
 
-    private void Start()
+    InfoPopup popUpTxt;
+
+
+    void Start()
     {
+        if (objectType == ObjectType.Key)
+        {
+            playerHasKey = false;
+        }
+
+        popUpTxt = GetComponent<InfoPopup>();
+
         if (objectType == ObjectType.Door && realDoor != null)
         {
             realDoor.SetActive(false);
         }
     }
 
-    private void Update()
+    void Update()
     {
         if (isPlayerNearby && objectType == ObjectType.Door && Input.GetKeyDown(KeyCode.E))
         {
@@ -27,27 +36,34 @@ public class KeyDoor : MonoBehaviour
             {
                 Debug.Log("Door opened!");
                 realDoor.SetActive(true);
-                Destroy(gameObject); // removes door placeholder
+                playerHasKey = false;
+                //sounds
+                Destroy(gameObject);
             }
             else
             {
-                Debug.Log("Door is locked. You need a key.");
+                popUpTxt.infoText = "Door is locked";
+                popUpTxt.ShowInfo();
             }
         }
     }
 
+//================================================================================================================================================================
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (!collision.CompareTag("Player")) return;
-
-        isPlayerNearby = true;
-
-        if (objectType == ObjectType.Key)
+        if (collision.CompareTag("Player"))
         {
-            Debug.Log("Picked up key!");
-            playerHasKey = true;
-            Destroy(gameObject);
+            isPlayerNearby = true;
+
+            if (objectType == ObjectType.Key)
+            {
+                Debug.Log("Picked up key!");
+                playerHasKey = true;
+                Destroy(gameObject);
+            }
         }
+        
     }
 
     private void OnTriggerExit2D(Collider2D collision)
@@ -55,6 +71,9 @@ public class KeyDoor : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             isPlayerNearby = false;
+
+            popUpTxt.infoText = "Press \" E \"";
+            popUpTxt.UpdateText();
         }
     }
 }

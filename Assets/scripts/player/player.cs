@@ -1,4 +1,6 @@
-﻿using TMPro;
+﻿using System.Collections;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;  // needed for UI Image
@@ -8,78 +10,86 @@ public class Player : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float _walkSpeed = 5f;
     [SerializeField] private float _runSpeed = 8f;
-    [SerializeField] private float _jumpForce = 5f;
+    [SerializeField] private float _jumpForce = 12f;
 
     [Header("Stamina")]
     [SerializeField] private float _maxStamina = 100f;
-    [SerializeField] private float _staminaDrain = 20f;  // stamina per second while running
-    [SerializeField] private float _staminaRegen = 10f;  // stamina per second when not running
+    [SerializeField] private float _staminaDrain = 20f; 
+    [SerializeField] private float _staminaRegen = 10f;
     private float _currentStamina;
 
     [Header("Others")]
-    [SerializeField] private Image staminaBar; // drag your UI Image here in Inspector
-    [SerializeField] private TMP_Text playerHpTxt;
-    [SerializeField] private BoxCollider2D _playerFeetCollider;
+    [SerializeField] private Image staminaBarImage;
+    [SerializeField] private BoxCollider2D playerFeetCollider;
+    [SerializeField] private CapsuleCollider2D playerCollider;
 
-    [SerializeField] private SpriteRenderer spriteRenderer; // assign your player sprite in Inspector
-    private bool facingRight = true;
-
-
-
-    Rigidbody2D _playerRb;
-    bool spaceJumpPressed;
-
-    public static int playerHP = 3;
-    public static bool isPaused = false;
-
-
+    private Rigidbody2D _playerRb;
+    private SpriteRenderer playerSprite;
+    private bool spaceJumpPressed;
     private float origWalkSpeed = 0;
     private float origRunSpeed = 0;
     private float origJumpForce = 0;
+
+    private bool playerIsNotPaused = true;
+    private bool isExhausted = false;
+
 
 
     void Start()
     {
         _playerRb = GetComponent<Rigidbody2D>();
+        playerSprite = GetComponent<SpriteRenderer>();
         _currentStamina = _maxStamina; // start full stamina
-        playerHpTxt.text = "HP : " + playerHP.ToString();
 
         origWalkSpeed = _walkSpeed;
         origRunSpeed = _runSpeed;
         origJumpForce = _jumpForce;
-
     }
 
     void Update()
     {
-        PlayerStamina();
+        if(playerIsNotPaused)
+        {
+            PlayerStamina();
 
-        spaceJumpPressed = Input.GetButtonDown("Jump") ? true : spaceJumpPressed;
+            spaceJumpPressed = Input.GetButtonDown("Jump") ? true : spaceJumpPressed;
+        }
+        else
+        {
+            StaminaRegen();
+        }
+
+        
     }
 
     private void FixedUpdate()
     {
-        PlayerMove();
-        PlayerJump();
+        if(playerIsNotPaused)
+        {
+            PlayerMove();
+            PlayerJump();
+        }
     }
+
+    //================================================================================================================================================================
 
     private void PlayerMove()
     {
         float horizontalAxis = Input.GetAxis("Horizontal");
-        float speed = (Input.GetKey(KeyCode.LeftShift) && _currentStamina > 0) ? _runSpeed : _walkSpeed; //first value in ? is true, second is false
+        float speed = (Input.GetKey(KeyCode.LeftShift) && _currentStamina > 0 && !isExhausted) ? _runSpeed : _walkSpeed; //first value in ? is true, second is false
 
         Vector2 horizontalMovement = new Vector2(horizontalAxis * speed, _playerRb.linearVelocity.y);
 
         _playerRb.linearVelocity = horizontalMovement;
 
         Flip(horizontalAxis);
-
     }
 
+    //================================================================================================================================================================
 
     private void PlayerJump()
     {
-        if (spaceJumpPressed && _playerFeetCollider.IsTouchingLayers(LayerMask.GetMask("Ground")) && !isPaused)
+        if (spaceJumpPressed && playerFeetCollider.IsTouchingLayers(LayerMask.GetMask("Ground")))
         {
             Vector2 jumpVelocity = new Vector2(_playerRb.linearVelocity.x, _jumpForce);
             _playerRb.linearVelocity = jumpVelocity;
@@ -87,36 +97,73 @@ public class Player : MonoBehaviour
         spaceJumpPressed = false;
     }
 
+    //================================================================================================================================================================
 
     private void PlayerStamina()
     {
-        // Handle stamina
-        if (Input.GetKey(KeyCode.LeftShift) && Input.GetAxis("Horizontal") != 0 && _currentStamina > 0)
+        if (Input.GetKey(KeyCode.LeftShift) && Input.GetAxis("Horizontal") != 0 && _currentStamina > 0 && !isExhausted)
         {
-            _currentStamina -= _staminaDrain * Time.deltaTime;
-            if (_currentStamina < 0) _currentStamina = 0;
+            StaminaDrain();
         }
         else
         {
-            _currentStamina += _staminaRegen * Time.deltaTime;
-            if (_currentStamina > _maxStamina) _currentStamina = _maxStamina;
+            StaminaRegen();
         }
 
         // Update stamina bar UI
-        if (staminaBar != null)
+        if (staminaBarImage != null)
         {
-            staminaBar.fillAmount = _currentStamina / _maxStamina;
+            staminaBarImage.fillAmount = _currentStamina / _maxStamina;
+        }
+    }
+    
+
+    private void StaminaDrain()
+    {
+        _currentStamina -= _staminaDrain * Time.deltaTime;
+        if (_currentStamina < 0)
+        {
+            isExhausted = true;
+            _currentStamina = 0;
+            _runSpeed = _walkSpeed;
         }
     }
 
+    private void StaminaRegen()
+    {
+        _currentStamina += _staminaRegen * Time.deltaTime;
 
+        if (_currentStamina > _maxStamina)
+            _currentStamina = _maxStamina;
+
+
+        if (isExhausted)
+        {
+            Debug.Log("Player is tired");
+            if (_currentStamina >= _maxStamina)
+            {
+                isExhausted = false;
+                _runSpeed = origRunSpeed;
+                Debug.Log("Player is ready to run again");
+            }
+        }
+
+        // Update stamina bar UI
+        if (staminaBarImage != null)
+        {
+            staminaBarImage.fillAmount = _currentStamina / _maxStamina;
+        }
+    }
+
+    //================================================================================================================================================================
 
     public void StopAllPlayerMovement()
     {
+        _playerRb.linearVelocity = Vector2.zero;
         _walkSpeed = 0;
         _runSpeed = 0;
         _jumpForce = 0;
-        Debug.Log("StopAllPlayer");
+        playerIsNotPaused = false;
     }
 
     public void ReturnAllPlayerMovements()
@@ -124,42 +171,45 @@ public class Player : MonoBehaviour
         _walkSpeed = origWalkSpeed;
         _runSpeed = origRunSpeed;
         _jumpForce = origJumpForce;
-        Debug.Log("ReturnAllPlayer");
+        playerIsNotPaused = true;
     }
 
-
-
-
-    private void OnEnable()
+    public void ChangePlayerTagToHide()
     {
-        enemy.OnPlayerHit += TakeDamage;
+        playerSprite.enabled = false;
+        playerCollider.enabled = false;
+        tag = ("PlayerStop");
     }
 
-    private void OnDisable()
+    public void ReturnPlayerTagToUnHide()
     {
-        enemy.OnPlayerHit -= TakeDamage;
-    }
-
-    private void TakeDamage(int amount)
-    {
-        playerHP -= amount;
-        Debug.Log($"Player took {amount} damage! Health now: {playerHP}");
-
-        playerHpTxt.text = "HP : " + playerHP.ToString();
+        tag = ("Player");
+        playerSprite.enabled = true;
+        playerCollider.enabled = true;
     }
 
 
     private void Flip(float horizontal)
     {
-        if ((horizontal > 0 && !facingRight) || (horizontal < 0 && facingRight))
+        if (horizontal > 0)
         {
-            facingRight = !facingRight;
-
-            // Flip the sprite
-            Vector3 scale = transform.localScale;
-            scale.x *= -1;
-            transform.localScale = scale;
+            transform.rotation = Quaternion.Euler(0, 0, 0);
+        }
+        else if (horizontal < 0)
+        {
+            transform.rotation = Quaternion.Euler(0, -180, 0);
         }
     }
 
+
+
+    public void AddJumpForce()
+    {
+        _jumpForce = 15;
+    }
+
+    public void ReturnJumpForce()
+    {
+        _jumpForce = 12;
+    }
 }

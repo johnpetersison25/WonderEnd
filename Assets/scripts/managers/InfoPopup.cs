@@ -1,26 +1,31 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class InfoPopup : MonoBehaviour
 {
     [Header("Info Settings")]
-    [SerializeField] private string infoText = "Door is locked."; // Editable in Inspector
-    [SerializeField] private TMP_Text infoTextUI; // TMP Text UI element
+    [SerializeField] private TMP_Text infoTextUI;
+    public string infoText = "Door is locked.";
 
-    private bool canShowInfo = false;
+    [Header("For 2nd Text")]
+    public string secondTextInfo = "Door is locked. You need a key";
+    public bool Use2ndText = false;
 
-    private void Start()
+
+
+
+    void Start()
     {
         infoTextUI.gameObject.SetActive(false);
     }
 
+
     private void Update()
     {
-        if (canShowInfo && Input.GetKeyDown(KeyCode.E))
+        if(Use2ndText && Input.GetKeyDown(KeyCode.E))
         {
-            infoTextUI.gameObject.SetActive(true);
-            infoTextUI.text = infoText;
-            
+            StartCoroutine(TextUpdateForBrokeDoor());
         }
     }
 
@@ -28,7 +33,7 @@ public class InfoPopup : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            canShowInfo = true;
+            ShowInfo();
         }
     }
 
@@ -36,8 +41,31 @@ public class InfoPopup : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            canShowInfo = false;
-            infoTextUI.gameObject.SetActive(false);
+            HideInfo();
         }
+    }
+
+    public void ShowInfo()
+    {
+        infoTextUI.text = infoText;
+        infoTextUI.gameObject.SetActive(true);
+    }
+
+    public void HideInfo()
+    {
+        infoTextUI.gameObject.SetActive(false);
+    }
+
+    public void UpdateText()
+    {
+        infoTextUI.text = infoText;
+    }
+
+
+    IEnumerator TextUpdateForBrokeDoor()
+    {
+        infoTextUI.text = secondTextInfo;
+        yield return new WaitForSeconds(2);
+        infoTextUI.text = infoText;
     }
 }

@@ -1,44 +1,75 @@
+﻿using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class PlayerHealth : MonoBehaviour
 {
-    [SerializeField] private Image damageImage;
-    [SerializeField] private float flashSpeed = 5f;
-    [SerializeField] private float maxAlpha = 0.5f;
+    
+    [SerializeField] private TMP_Text playerHealthTxt;
+    [SerializeField] GameObject gameOverPanel;
+    
 
-    private bool isFlashing;
+    public float playerHealth = 3;
+    private bool isDead = false;
 
     void Start()
     {
-        // Make sure the image starts invisible
-        Color c = damageImage.color;
-        c.a = 0f;
-        damageImage.color = c;
-    }
-
-    public void TriggerFlash()
-    {
-        Color c = damageImage.color;
-        c.a = maxAlpha;              // make it visible when hit
-        damageImage.color = c;
-        isFlashing = true;
+        playerHealthTxt.text = playerHealth.ToString();
+        gameOverPanel.SetActive(false);
     }
 
     void Update()
     {
-        if (isFlashing)
+        if (playerHealth <= 0 && !isDead)
         {
-            Color c = damageImage.color;
-            c.a = Mathf.Lerp(c.a, 0f, flashSpeed * Time.deltaTime); // fade out
-            damageImage.color = c;
+            isDead = true;
 
-            if (c.a <= 0.01f)
-            {
-                c.a = 0f;
-                damageImage.color = c;
-                isFlashing = false;
-            }
+            GameObject playerPanel = GameObject.Find("Player Panel");
+            if(playerPanel != null)
+                playerPanel.SetActive(false);
+
+            UiManager uiEscapeKeyDiable = GameObject.FindAnyObjectByType<UiManager>().GetComponent<UiManager>();
+            if (uiEscapeKeyDiable != null)
+                uiEscapeKeyDiable.enabled = false;
+            
+            StartCoroutine(timer());  
         }
+    }
+
+
+    [ContextMenu("flash")]
+    public void TriggerFlash()
+    {
+        Animator animator = GameObject.FindWithTag("DamageEffect").GetComponent<Animator>();
+
+        animator.SetTrigger("dmg");
+    }
+
+    [ContextMenu("player dmg")]
+    public void PlayerDamage()
+    {
+        playerHealth--;
+        playerHealthTxt.text = playerHealth.ToString();
+        TriggerFlash();
+    }
+
+    [ContextMenu("insta death")]
+    public void PlayerInstaDeath()
+    {
+        playerHealth = 0;
+        Debug.Log("iNSTA DEATH");
+    }
+
+    
+    IEnumerator timer()
+    {
+        TriggerFlash();
+        Debug.Log("flash trigger kase 0 health na");
+
+        yield return new WaitForSeconds(0.1f);
+        gameOverPanel.SetActive(true);
+
+        Destroy(gameObject);
     }
 }
