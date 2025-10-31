@@ -9,17 +9,12 @@ public class SceneManage : MonoBehaviour
     [SerializeField] private int nextSceneIndex;
 
 
-   
     private IEnumerator LoadLevel(int targetSceneIndex)
     {
         if(animTransition != null)
         {
             animTransition.SetTrigger("StartTransition");
         }
-
-        AudioManager audi = GameObject.FindWithTag("AudioManager").GetComponent<AudioManager>();
-        audi.FadeOutMusicAndLoadScene();
-
         Time.timeScale = 1;
         yield return new WaitForSeconds(transitionDuration);
 

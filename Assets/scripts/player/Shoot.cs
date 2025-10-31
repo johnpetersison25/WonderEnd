@@ -11,6 +11,7 @@ public class RaycastShooter : MonoBehaviour
     [SerializeField] private Image reloadBarImage;
     private float nextFireTime = 0f;
     private int direction = 1; // 1 = right, -1 = left
+    private bool playSfx = false;
 
 
 
@@ -41,6 +42,20 @@ public class RaycastShooter : MonoBehaviour
         {
             Shoot();
             nextFireTime = Time.time + fireCooldown;
+
+            playSfx = true;
+            if (playSfx)
+            {
+                playSfx = false; // make sure it only plays once
+
+                if (AudioManager.instance != null)
+                {
+                    if (AudioManager.instance.doorOpen != null)
+                    {
+                        AudioManager.instance.PlaySFX(AudioManager.instance.shoot);
+                    }
+                }
+            }
         }
     }
 

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 public class Boss : MonoBehaviour
 {
@@ -30,6 +31,7 @@ public class Boss : MonoBehaviour
     private SpriteRenderer sprite;
     [SerializeField] private int health = 5;
     private bool isHit = false;
+    private bool playSfx;
 
 
 
@@ -76,6 +78,13 @@ public class Boss : MonoBehaviour
         float randomX = Random.Range(minX, maxX);
         float randomY = Random.Range(minY, maxY);
         transform.position = new Vector3(randomX, randomY, transform.position.z);
+
+        FacePlayer(); // ← add this line to flip after teleport
+
+        if (AudioManager.instance != null && AudioManager.instance.teleport != null)
+        {
+            AudioManager.instance.PlaySFX(AudioManager.instance.teleport);
+        }
     }
 
     void StopTeleportingAndMoveToGround()
@@ -100,11 +109,33 @@ public class Boss : MonoBehaviour
     void StartCharging()
     {
         isCharging = true;
+        playSfx = true;
+
+        if (playSfx)
+        {
+            playSfx = false;
+
+            if (AudioManager.instance != null)
+            {
+                int rand = Random.Range(0, 2); // 0, 1, or 2
+                AudioClip clipToPlay = null;
+
+                if (rand == 0)
+                    clipToPlay = AudioManager.instance.zombie1;
+                else
+                    clipToPlay = AudioManager.instance.zombie2;
+
+                if (clipToPlay != null)
+                    AudioManager.instance.PlaySFX(clipToPlay);
+            }
+        }
 
         if (player != null)
             currentChargeDirection = (player.position.x > transform.position.x) ? 1f : -1f;
         else
             currentChargeDirection = (Random.value < 0.5f) ? -1f : 1f;
+
+        FacePlayer(); // ← add this line to flip when starting charge
 
         // After 2s, if no hit, instantly teleport again
         Invoke(nameof(GoBackToTeleporting), 3f);
@@ -141,7 +172,22 @@ public class Boss : MonoBehaviour
 
             if (health <= 0)
             {
-                GameDone.SetActive(true);
+                playSfx = true;
+                if (playSfx)
+                {
+                    playSfx = false;
+
+                    if (AudioManager.instance != null)
+                    {
+                        playSfx = false; // make sure it only plays once
+                        if (AudioManager.instance != null)
+                        {
+                           AudioManager.instance.PlaySFX(AudioManager.instance.zombie5);
+                            AudioManager.instance.StopMusic();
+                        }
+                    }
+                }
+                    GameDone.SetActive(true);
                 Destroy(gameObject);
             }
         }
@@ -174,9 +220,29 @@ public class Boss : MonoBehaviour
         if (isHit) yield break; // prevent stacking
 
         isHit = true;
+        playSfx = true;
 
-        // stop movement
-        Vector2 oldVelocity = rb.linearVelocity;
+        if (playSfx)
+        {
+            playSfx = false;
+
+            if (AudioManager.instance != null)
+            {
+                int rand = Random.Range(0, 2); // 0, 1, or 2
+                AudioClip clipToPlay = null;
+
+                if (rand == 0)
+                    clipToPlay = AudioManager.instance.zombie3;
+                else
+                    clipToPlay = AudioManager.instance.zombie4;
+
+                if (clipToPlay != null)
+                    AudioManager.instance.PlaySFX(clipToPlay);
+            }
+        }
+
+            // stop movement
+            Vector2 oldVelocity = rb.linearVelocity;
         rb.linearVelocity = Vector2.zero;
         bool prevCharging = isCharging;
         bool prevTeleport = canTeleport;
@@ -188,7 +254,7 @@ public class Boss : MonoBehaviour
         {
             sprite.color = Color.red;
             yield return new WaitForSeconds(0.5f);
-            sprite.color = Color.gray;
+            sprite.color = Color.white;
         }
 
         // wait before moving again
@@ -196,4 +262,16 @@ public class Boss : MonoBehaviour
         InstantTeleportReset();
         isHit = false;
     }
+
+    private void FacePlayer()
+    {
+        if (player == null || sprite == null) return;
+
+        // Flip sprite based on player position
+        if (player.position.x > transform.position.x)
+            sprite.flipX = true; // facing right
+        else
+            sprite.flipX = false;  // facing left
+    }
+
 }

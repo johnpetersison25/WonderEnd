@@ -26,6 +26,7 @@ public class Grasper : MonoBehaviour
     private float chaseSpeedValueContainer;
     private bool isPlayerOnDetectionRange = false;
 
+
     private Rigidbody2D grasperRb;
     private SpriteRenderer enemySprite;
     private Vector2 directionLeftRight;
@@ -91,12 +92,14 @@ public class Grasper : MonoBehaviour
         RaycastHit2D rightWall = Physics2D.Raycast(eyeForWallCheck.position, Vector2.right, 2f, wallLayer);
         if (rightWall.collider != null)
         {
+            Debug.Log("Grasper : I see wall");
             directionLeftRight = Vector2.left;
             Flip(directionLeftRight);
         }
         RaycastHit2D leftWall = Physics2D.Raycast(eyeForWallCheck.position, Vector2.left, 2f, wallLayer);
         if (leftWall.collider != null)
         {
+            Debug.Log("Grasper : I see wall");
             directionLeftRight = Vector2.right;
             Flip(directionLeftRight);
         }
@@ -151,7 +154,21 @@ public class Grasper : MonoBehaviour
 
         if (hit.collider != null && hit.collider.CompareTag("Player"))
         {
-            isPlayerOnDetectionRange = true;
+            if (!isPlayerOnDetectionRange) // only trigger once when detection starts
+            {
+                isPlayerOnDetectionRange = true;
+
+                if (AudioManager.instance != null)
+                {
+                    int rand = UnityEngine.Random.Range(0, 2);
+                    AudioClip clipToPlay = (rand == 0) ? AudioManager.instance.zombie1 : AudioManager.instance.zombie2;
+
+                    if (clipToPlay != null)
+                    {
+                        AudioManager.instance.PlaySFX(clipToPlay);
+                    }
+                }
+            }
         }
         else
         {
@@ -182,5 +199,8 @@ public class Grasper : MonoBehaviour
         patrolSpeed = patrolSpeedValueContainer;
         chaseSpeed = chaseSpeedValueContainer;
         dmgZoneCollider.enabled = true;
+
+
+
     }
 }

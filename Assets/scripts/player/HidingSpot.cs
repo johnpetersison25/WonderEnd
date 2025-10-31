@@ -23,8 +23,8 @@ public class HidingSpot : MonoBehaviour
             isHiding = true;
             player.StopAllPlayerMovement();
             player.ChangePlayerTagToHide();
-            popUpTxt.infoText = "Press \" F \" to Unhide";
-            popUpTxt.UpdateText();
+            popUpTxt.infoText = "Press \" Q \" to Unhide";
+            popUpTxt.HidePlayerWithInfoText();
         }
         if (Input.GetKeyDown(KeyCode.Q) && isHiding)
         {
@@ -32,7 +32,7 @@ public class HidingSpot : MonoBehaviour
             player.ReturnAllPlayerMovements();
             player.ReturnPlayerTagToUnHide();
             popUpTxt.infoText = "Press \" E \" to Hide";
-            popUpTxt.UpdateText();
+            popUpTxt.UnHidePlayerWithInfoText();
 
         }
 

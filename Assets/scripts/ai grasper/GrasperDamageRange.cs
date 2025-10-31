@@ -6,7 +6,7 @@ public class GrasperDamageRange : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.CompareTag("Player"))
+        if (collision.CompareTag("Player") && GameStateManager.Instance.IsState(GameState.Normal))
         {
             grasperGrab.StartGrab();
         }

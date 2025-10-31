@@ -18,6 +18,7 @@ public class GrasperGrab : MonoBehaviour
     private float timer;
     private float progress;
     private bool isActive;
+    private bool playerResist = false;
 
     private EventStarter eventStarter;
 
@@ -62,9 +63,27 @@ public class GrasperGrab : MonoBehaviour
     {
         grabPanel.SetActive(false);
         isActive = false;
+        playerResist = true;
         grasper.PlayerSuccessResistingOnGrabbing();
+        GameStateManager.Instance.SetState(GameState.Normal);
 
         eventStarter.DisableEvent();
+
+        if (playerResist)
+        {
+            playerResist = false; // make sure it only plays once
+
+            if (AudioManager.instance != null)
+            {
+                int rand = UnityEngine.Random.Range(0, 2);
+                AudioClip clipToPlay = (rand == 0) ? AudioManager.instance.zombie3 : AudioManager.instance.zombie4;
+
+                if (clipToPlay != null)
+                {
+                    AudioManager.instance.PlaySFX(clipToPlay);
+                }
+            }
+        }
     }
 
 //==================================================================================================================================================================
@@ -77,6 +96,7 @@ public class GrasperGrab : MonoBehaviour
         resistFill.fillAmount = 0;
         isActive = true;
         grasper.PlayerWasGrabbed();
+        GameStateManager.Instance.SetState(GameState.PlayerWasGrabbedByGrasper);
 
         eventStarter.EnableEvent();
     }
@@ -86,8 +106,9 @@ public class GrasperGrab : MonoBehaviour
         grabPanel.SetActive(false);
         isActive = false;
 
-
         PlayerHealth playerDeathInsta = GameObject.FindWithTag("Player").GetComponent<PlayerHealth>();
         playerDeathInsta.PlayerInstaDeath();
+
+        GameStateManager.Instance.SetState(GameState.Normal);
     }
 }

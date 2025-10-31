@@ -15,9 +15,10 @@ public class SwitchPuzzle : MonoBehaviour
 
 
     private static int currentStep = 0;          // Tracks progress across all switches
-    private static bool puzzleComplete = false;  // Only complete once
+    private bool puzzleComplete = false;  // Only complete once
     private bool playerNearby = false;
     private bool canPress = true;
+    private bool playSfx;
 
     private void Start()
     {
@@ -86,6 +87,20 @@ public class SwitchPuzzle : MonoBehaviour
     {
         isActivated = true;
         sr.color = Color.green;
+
+        playSfx = true;
+        if (playSfx)
+        {
+            playSfx = false; // make sure it only plays once
+
+            if (AudioManager.instance != null)
+            {
+                if (AudioManager.instance.doorOpen != null)
+                {
+                    AudioManager.instance.PlaySFX(AudioManager.instance.select);
+                }
+            }
+        }
     }
 
     private void ResetPuzzle()
@@ -97,21 +112,44 @@ public class SwitchPuzzle : MonoBehaviour
             sw.sr.color = Color.white;
             sw.canPress = true;
         }
+
+        playSfx = true;
+        if (playSfx)
+        {
+            playSfx = false; // make sure it only plays once
+
+            if (AudioManager.instance != null)
+            {
+                if (AudioManager.instance.doorOpen != null)
+                {
+                    AudioManager.instance.PlaySFX(AudioManager.instance.warning);
+                }
+            }
+        }
     }
 
     private void CompletePuzzle()
     {
-
-
         StartCoroutine(toDestroy());
-
-
     }
 
     IEnumerator toDestroy()
     {
         puzzleComplete = true;
         Debug.Log("✅ Puzzle complete! All switches correct.");
+        playSfx = true;
+        if (playSfx)
+        {
+            playSfx = false; // make sure it only plays once
+
+            if (AudioManager.instance != null)
+            {
+                if (AudioManager.instance.doorOpen != null)
+                {
+                    AudioManager.instance.PlaySFX(AudioManager.instance.minigameWin);
+                }
+            }
+        }
 
         // Change all switches to yellow
         foreach (var sw in switches)

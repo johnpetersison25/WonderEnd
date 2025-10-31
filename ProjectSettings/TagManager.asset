@@ -14,6 +14,8 @@ TagManager:
   - BgmSlider
   - SfxSlider
   - AudioManager
+  - AudioButton
+  - EnemySprite
   layers:
   - Default
   - TransparentFX

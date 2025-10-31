@@ -9,6 +9,7 @@ public class KeyDoor : MonoBehaviour
 
     public static bool playerHasKey = false;
     private bool isPlayerNearby = false;
+    private bool playSfx = false;
 
     InfoPopup popUpTxt;
 
@@ -32,8 +33,25 @@ public class KeyDoor : MonoBehaviour
     {
         if (isPlayerNearby && objectType == ObjectType.Door && Input.GetKeyDown(KeyCode.E))
         {
+            playSfx = true;
+
             if (playerHasKey)
             {
+                playSfx = true;
+                if (playSfx)
+                {
+                    playSfx = false; // make sure it only plays once
+
+                    if (AudioManager.instance != null)
+                    {
+                        if (AudioManager.instance.doorOpen != null)
+                        {
+                            AudioManager.instance.PlaySFX(AudioManager.instance.doorUnlock);
+                        }
+                    }
+                }
+
+
                 Debug.Log("Door opened!");
                 realDoor.SetActive(true);
                 playerHasKey = false;
@@ -42,8 +60,24 @@ public class KeyDoor : MonoBehaviour
             }
             else
             {
-                popUpTxt.infoText = "Door is locked";
-                popUpTxt.ShowInfo();
+                if (playSfx)
+                {
+                    playSfx = false; // make sure it only plays once
+
+                    if (AudioManager.instance != null)
+                    {
+                        if (AudioManager.instance.doorOpen != null)
+                        {
+                            AudioManager.instance.PlaySFX(AudioManager.instance.doorLock);
+                        }
+                    }
+                }
+
+                if(popUpTxt != null)
+                {
+                    popUpTxt.infoText = "Door is locked";
+                    popUpTxt.ShowInfo();
+                }
             }
         }
     }
@@ -58,6 +92,20 @@ public class KeyDoor : MonoBehaviour
 
             if (objectType == ObjectType.Key)
             {
+                playSfx = true;
+                if (playSfx)
+                {
+                    playSfx = false; // make sure it only plays once
+
+                    if (AudioManager.instance != null)
+                    {
+                        if (AudioManager.instance.doorOpen != null)
+                        {
+                            AudioManager.instance.PlaySFX(AudioManager.instance.pickUp);
+                        }
+                    }
+                }
+
                 Debug.Log("Picked up key!");
                 playerHasKey = true;
                 Destroy(gameObject);
@@ -72,8 +120,11 @@ public class KeyDoor : MonoBehaviour
         {
             isPlayerNearby = false;
 
-            popUpTxt.infoText = "Press \" E \"";
-            popUpTxt.UpdateText();
+            if (popUpTxt != null)
+            {
+                popUpTxt.infoText = "Press \" E \"";
+                popUpTxt.UpdateText();
+            }
         }
     }
 }

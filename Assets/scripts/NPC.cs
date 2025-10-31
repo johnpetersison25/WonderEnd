@@ -24,6 +24,7 @@ public class FriendNPC : MonoBehaviour
     private int index = 0;
     private bool isTyping = false;
     private bool playerIsClose = false;
+    private bool isPlayingSound;
 
 
 
@@ -113,12 +114,27 @@ public class FriendNPC : MonoBehaviour
         isTyping = true;
         dialogueText.text = "";
 
-        nameText.text = speakerName;
+        if(nameText != null)
+            nameText.text = speakerName;
 
         foreach (char letter in dialogue[index].ToCharArray())
         {
             dialogueText.text += letter;
-            audioSource.PlayOneShot(typingClip);
+
+            isPlayingSound = true;
+            if (isPlayingSound)
+            {
+                isPlayingSound = false; // make sure it only plays once
+
+                if (AudioManager.instance != null)
+                {
+                    if (AudioManager.instance.doorOpen != null)
+                    {
+                        AudioManager.instance.PlaySFX(AudioManager.instance.dialougeVoice);
+                    }
+                }
+            }
+
             yield return new WaitForSeconds(wordSpeed);
         }
 

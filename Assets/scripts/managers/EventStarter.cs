@@ -21,7 +21,10 @@ public class EventStarter : MonoBehaviour
     public void DisableEvent()
     {
         toDisable.Invoke();
-        StartCoroutine(ToDestroy());
+        if(destroyThisObject)
+        {
+            StartCoroutine(ToDestroy());
+        }
     }
 
 
@@ -38,7 +41,11 @@ public class EventStarter : MonoBehaviour
             if (StartEvent)
             {
                 EnableEvent();
-                StartCoroutine(ToDestroy());
+
+                if (destroyThisObject)
+                {
+                    StartCoroutine(ToDestroy());
+                }
             }
         }
     }

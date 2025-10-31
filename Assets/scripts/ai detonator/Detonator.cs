@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -140,7 +139,28 @@ public class Detonator : MonoBehaviour
 
         if (hit.collider != null && hit.collider.CompareTag("Player"))
         {
-            isPlayerOnDetectionRange = true;
+            if (!isPlayerOnDetectionRange) // only trigger once when detection starts
+            {
+                isPlayerOnDetectionRange = true;
+
+                if (AudioManager.instance != null)
+                {
+                    int rand = UnityEngine.Random.Range(0, 4); // 0, 1, or 2
+                    AudioClip clipToPlay = null;
+
+                    if (rand == 0)
+                        clipToPlay = AudioManager.instance.zombie1;
+                    else if (rand == 1)
+                        clipToPlay = AudioManager.instance.zombie2;
+                    else if (rand == 2)
+                        clipToPlay = AudioManager.instance.zombie3;
+                    else
+                        clipToPlay = AudioManager.instance.zombie4;
+
+                    if (clipToPlay != null)
+                        AudioManager.instance.PlaySFX(clipToPlay);
+                }
+            }
         }
         else
         {

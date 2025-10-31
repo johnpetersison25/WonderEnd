@@ -12,6 +12,8 @@ public class InfoPopup : MonoBehaviour
     public string secondTextInfo = "Door is locked. You need a key";
     public bool Use2ndText = false;
 
+    private bool playerIsHiding = false;
+
 
 
 
@@ -67,5 +69,25 @@ public class InfoPopup : MonoBehaviour
         infoTextUI.text = secondTextInfo;
         yield return new WaitForSeconds(2);
         infoTextUI.text = infoText;
+    }
+
+//================================================================================================================================================================
+// for hiding only
+
+    public void HidePlayerWithInfoText()
+    {
+        playerIsHiding = true;
+        infoTextUI.text = infoText;
+        infoTextUI.gameObject.SetActive(true);
+    }
+
+    public void UnHidePlayerWithInfoText()
+    {
+        if(playerIsHiding)
+        {
+            playerIsHiding = false;
+            infoTextUI.text = infoText;
+            infoTextUI.gameObject.SetActive(true);
+        }
     }
 }

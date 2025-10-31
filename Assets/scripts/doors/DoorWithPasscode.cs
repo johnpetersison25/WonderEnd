@@ -10,7 +10,7 @@ public class DoorWithPasscode : MonoBehaviour
     [SerializeField] private string correctPasscode = "1234";
 
     private bool canEnterPasscode = false;
-
+    private bool playSfx;
 
     private void Start()
     {
@@ -41,12 +41,40 @@ public class DoorWithPasscode : MonoBehaviour
         if (passcodeInput.text == correctPasscode)
         {
             Debug.Log("Passcode correct!");
+
+            playSfx = true;
+            if (playSfx)
+            {
+                playSfx = false; // make sure it only plays once
+
+                if (AudioManager.instance != null)
+                {
+                    if (AudioManager.instance.doorOpen != null)
+                    {
+                        AudioManager.instance.PlaySFX(AudioManager.instance.passcodeCorrect);
+                    }
+                }
+            }
+
             passcodeInput.gameObject.SetActive(false);
             realDoor.SetActive(true);
             Destroy(gameObject);
         }
         else
         {
+            if (playSfx)
+            {
+                playSfx = false; // make sure it only plays once
+
+                if (AudioManager.instance != null)
+                {
+                    if (AudioManager.instance.doorOpen != null)
+                    {
+                        AudioManager.instance.PlaySFX(AudioManager.instance.warning);
+                    }
+                }
+            }
+
             Debug.Log("Wrong passcode!");
             passcodeInput.text = "";
             passcodeInput.ActivateInputField();

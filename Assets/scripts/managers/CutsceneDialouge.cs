@@ -23,7 +23,8 @@ public class CutsceneDialouge : MonoBehaviour
     private int index = 0;
     private bool isTyping = false;
     private bool playerIsClose = false;
-    private bool dialogueStarted = false; // 👈 added to avoid repeating start
+    private bool dialogueStarted = false;
+    private bool isPlayingSound = false;
 
 
 
@@ -94,7 +95,21 @@ public class CutsceneDialouge : MonoBehaviour
         foreach (char letter in dialogue[index].ToCharArray())
         {
             dialogueText.text += letter;
-            audioSource.PlayOneShot(typingClip);
+
+            isPlayingSound = true;
+            if (isPlayingSound)
+            {
+                isPlayingSound = false; // make sure it only plays once
+
+                if (AudioManager.instance != null)
+                {
+                    if (AudioManager.instance.doorOpen != null)
+                    {
+                        AudioManager.instance.PlaySFX(AudioManager.instance.dialougeVoice);
+                    }
+                }
+            }
+
             yield return new WaitForSeconds(wordSpeed);
         }
 

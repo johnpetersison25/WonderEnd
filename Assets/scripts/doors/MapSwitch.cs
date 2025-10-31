@@ -23,6 +23,7 @@ public class MapSwitchConfiner : MonoBehaviour
     private bool playerInRange = false;
     private bool enemyInRange = false;
     private bool isTransitioning = false;
+    private bool playSfx;
 
 
 
@@ -38,17 +39,19 @@ public class MapSwitchConfiner : MonoBehaviour
         }
     }
 
-//================================================================================================================================================================
+    //================================================================================================================================================================
 
     private void UseDoor()
     {
-        if (isTransitioning == false)
+        // Check if GameStateManager instance exists
+        if (GameStateManager.Instance != null && !isTransitioning && GameStateManager.Instance.IsState(GameState.Normal))
         {
+            GameStateManager.Instance.SetState(GameState.ChangingMap);
             StartCoroutine(FadeInFadeOut());
         }
     }
 
-//================================================================================================================================================================
+    //================================================================================================================================================================
 
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -94,8 +97,40 @@ public class MapSwitchConfiner : MonoBehaviour
 
         if (transition != null)
             transition.SetTrigger("FadeIn");
-        yield return new WaitForSeconds(0.3f);
 
+        playSfx = true;
+        if (playSfx)
+        {
+            playSfx = false; // make sure it only plays once
+
+            if (AudioManager.instance != null && AudioManager.instance.doorOpen != null)
+            {
+                AudioManager.instance.PlaySFX(AudioManager.instance.doorOpen);
+            }
+        }
+
+        // --------- Disable enemy scripts safely ---------
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        foreach (GameObject enemy in enemies)
+        {
+            var grasper = enemy.GetComponent<Grasper>();
+            if (grasper != null) grasper.enabled = false;
+
+            var grasperGrab = enemy.GetComponent<GrasperGrab>();
+            if (grasperGrab != null) grasperGrab.enabled = false;
+
+            var detonator = enemy.GetComponent<Detonator>();
+            if (detonator != null) detonator.enabled = false;
+
+            var detonatorRange = enemy.GetComponent<DetonatorInstaDeathRange>();
+            if (detonatorRange != null) detonatorRange.enabled = false;
+
+            // Optional: stop Rigidbody movement
+            var rb = enemy.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+        }
+
+        yield return new WaitForSeconds(0.3f);
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null && teleportDestination != null)
@@ -108,11 +143,30 @@ public class MapSwitchConfiner : MonoBehaviour
             confiner.InvalidateBoundingShapeCache();
         }
 
-
         yield return new WaitForSeconds(0.5f);
+
         if (transition != null)
             transition.SetTrigger("FadeOut");
 
         isTransitioning = false;
+        GameStateManager.Instance.SetState(GameState.Normal);
+
+        yield return new WaitForSeconds(1f);
+
+        // --------- Re-enable enemy scripts safely ---------
+        foreach (GameObject enemy in enemies)
+        {
+            var grasper = enemy.GetComponent<Grasper>();
+            if (grasper != null) grasper.enabled = true;
+
+            var grasperGrab = enemy.GetComponent<GrasperGrab>();
+            if (grasperGrab != null) grasperGrab.enabled = true;
+
+            var detonator = enemy.GetComponent<Detonator>();
+            if (detonator != null) detonator.enabled = true;
+
+            var detonatorRange = enemy.GetComponent<DetonatorInstaDeathRange>();
+            if (detonatorRange != null) detonatorRange.enabled = true;
+        }
     }
 }

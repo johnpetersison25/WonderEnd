@@ -12,6 +12,7 @@ public class PlayerHealth : MonoBehaviour
 
     public float playerHealth = 3;
     private bool isDead = false;
+    private bool isDamage;
 
     void Start()
     {
@@ -41,9 +42,23 @@ public class PlayerHealth : MonoBehaviour
     [ContextMenu("flash")]
     public void TriggerFlash()
     {
-        Animator animator = GameObject.FindWithTag("DamageEffect").GetComponent<Animator>();
 
+        Animator animator = GameObject.FindWithTag("DamageEffect").GetComponent<Animator>();
         animator.SetTrigger("dmg");
+        isDamage = true;
+
+        if (isDamage)
+        {
+            isDamage = false; // make sure it only plays once
+
+            if (AudioManager.instance != null)
+            {
+                if (AudioManager.instance.doorOpen != null)
+                {
+                    AudioManager.instance.PlaySFX(AudioManager.instance.impact);
+                }
+            }
+        }
     }
 
     [ContextMenu("player dmg")]
